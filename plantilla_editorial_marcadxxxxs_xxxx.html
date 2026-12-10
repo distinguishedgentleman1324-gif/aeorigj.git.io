@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XXXX XXXX | XXXX</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Merriweather (Editorial Serif) & Plus Jakarta Sans (Moderna y limpia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Configuración de Tailwind -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navyPrimary: '#0A2240',
+            navyDeep: '#061529',
+            catLocal: '#1D4ED8',      // Azul Cobalto
+            catMexico: '#DC2626',     // Rojo Carmesí
+            catIntl: '#059669',       // Esmeralda
+            catEcon: '#D97706',       // Ámbar Dorado
+            catDeportes: '#EA580C',   // Naranja Intenso
+            catCultura: '#7C3AED',    // Violeta / Índigo
+          },
+          fontFamily: {
+            serif: ['Merriweather', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          keyframes: {
+            marquee: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-50%)' },
+            },
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(22px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            modalIn: {
+              '0%': { opacity: '0', transform: 'scale(0.96) translateY(14px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+            }
+          },
+          animation: {
+            marquee: 'marquee 34s linear infinite',
+            fadeUp: 'fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            modalIn: 'modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --text-main: #0F172A;
+    }
+
+    html.dark {
+      --bg-page: #070D19;
+      --bg-surface: #0F172A;
+      --text-main: #F1F5F9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.35s ease, color 0.35s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Merriweather', Georgia, serif;
+    }
+
+    /* Marquee continuo que se pausa al pasar el cursor */
+    .marquee-wrapper:hover .animate-marquee {
+      animation-play-state: paused;
+    }
+
+    /* Subrayado animado deslizante en titulares */
+    .headline-underline {
+      background-image: linear-gradient(transparent calc(100% - 2px), currentColor 2px);
+      background-repeat: no-repeat;
+      background-size: 0% 100%;
+      transition: background-size 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .group:hover .headline-underline {
+      background-size: 100% 100%;
+    }
+
+    /* Tarjeta interactiva con elevación 3D sutil */
+    .editorial-card {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+    }
+    .editorial-card:hover {
+      transform: translateY(-6px);
+    }
+
+    /* Scroll Reveal con IntersectionObserver */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Encabezados de sección con acento degradado */
+    .section-header-bar {
+      position: relative;
+      border-bottom: 2px solid rgba(148, 163, 184, 0.25);
+    }
+    .section-header-bar::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 110px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: var(--accent-gradient, linear-gradient(90deg, #0A2240, #1D4ED8));
+    }
+
+    /* Patrón sutil para franja de Opinión */
+    .opinion-pattern {
+      background-image: radial-gradient(rgba(10, 34, 64, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    html.dark .opinion-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    }
+
+    /* Ocultar barra de desplazamiento horizontal */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-catLocal selection:text-white">
+
+  <!-- =====================================================================
+       BARRA DE PROGRESO DE LECTURA SUPERIOR
+  ====================================================================== -->
+  <div class="fixed top-0 left-0 w-full h-1 z-50 bg-transparent pointer-events-none">
+    <div id="reading-progress" class="h-full w-0 bg-gradient-to-r from-catLocal via-catMexico to-catEcon transition-all duration-150"></div>
+  </div>
+
+  <!-- =====================================================================
+       1. BARRA SUPERIOR DE UTILIDAD + SELECTOR DE TEMA CLARO / OSCURO
+  ====================================================================== -->
+  <div class="bg-navyDeep text-slate-300 border-b border-white/10 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center gap-1.5 font-semibold text-white">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          XXXX, XX de XXXX de XXXX
+        </span>
+        <span class="hidden sm:inline text-white/20">|</span>
+        <span class="hidden sm:inline text-slate-300">XXXX • XXXX, XXXX</span>
+        <span class="hidden md:inline text-white/20">|</span>
+        <span class="hidden md:inline-flex items-center gap-1 text-amber-300 font-medium">
+          ☀ XX°C XXXX
+        </span>
+      </div>
+
+      <div class="flex items-center space-x-3 sm:space-x-4">
+        <a href="#opinion-section" class="hover:text-white transition hidden sm:inline">XXXX</a>
+        <span class="hidden sm:inline text-white/20">|</span>
+        <!-- Botón de cambio de tema -->
+        <button 
+          id="theme-toggle" 
+          onclick="toggleDarkMode()" 
+          aria-label="XXXX"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold transition cursor-pointer"
+        >
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label" class="text-[11px]">XXXX</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. CABECERA PRINCIPAL (MASTHEAD CON IDENTIDAD VIBRANTE)
+  ====================================================================== -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-5">
+        
+        <!-- Lema editorial izquierdo -->
+        <div class="hidden lg:block w-1/4 text-left">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-catLocal"></span>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-catLocal dark:text-blue-400">XXXX XXXX</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 italic font-serif">"XXXX XXXX, XXXX y XXXX"</p>
+        </div>
+
+        <!-- Logotipo Central -->
+        <div class="text-center flex-1">
+          <a href="#" onclick="filterCategory('Todas'); return false;" class="inline-block group">
+            <div class="flex items-center justify-center gap-2.5 mb-1.5">
+              <span class="h-[2.5px] w-10 rounded-full bg-gradient-to-r from-transparent to-catMexico"></span>
+              <span class="text-[10px] font-extrabold uppercase tracking-[0.28em] text-navyPrimary dark:text-blue-300">XXXX • XXXX • XXXX</span>
+              <span class="h-[2.5px] w-10 rounded-full bg-gradient-to-l from-transparent to-catLocal"></span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-navyPrimary dark:text-white transition">
+              XXXX XXXX
+              <span class="bg-gradient-to-r from-catMexico via-catDeportes to-catEcon bg-clip-text text-transparent font-serif italic font-black text-2xl sm:text-4xl ml-1">
+                XXXX
+              </span>
+            </h1>
+          </a>
+        </div>
+
+        <!-- Buscador y Suscripción -->
+        <div class="w-full md:w-auto lg:w-1/4 flex items-center justify-center md:justify-end gap-2.5">
+          <div class="relative w-full sm:w-56">
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="XXXX XXXX..." 
+              aria-label="XXXX"
+              class="w-full pl-3.5 pr-9 py-2 text-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-catLocal focus:bg-white dark:focus:bg-slate-900 transition"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <button 
+            onclick="openSubscribeModal()" 
+            class="bg-gradient-to-r from-navyPrimary to-catLocal hover:from-catLocal hover:to-blue-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition whitespace-nowrap cursor-pointer"
+          >
+            XXXX
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       3. BARRA DE NAVEGACIÓN PEGAJOSA CON INDICADORES DE COLOR POR CATEGORÍA
+  ====================================================================== -->
+  <nav class="sticky top-0 z-40 bg-navyPrimary/95 dark:bg-slate-950/95 backdrop-blur-md text-white shadow-lg border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-13 py-2">
+        <ul id="category-nav" class="flex items-center space-x-1.5 sm:space-x-2 overflow-x-auto no-scrollbar w-full">
+          <li>
+            <button data-cat="Todas" data-color="bg-white text-navyPrimary shadow-sm" class="nav-btn bg-white text-navyPrimary shadow-sm px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 whitespace-nowrap cursor-pointer">
+              XXXX
+            </button>
+          </li>
+          <li>
+            <button data-cat="Local" data-color="bg-catLocal text-white shadow-md shadow-blue-900/40" class="nav-btn text-slate-200 hover:bg-white/10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span> XXXX 1
+            </button>
+          </li>
+          <li>
+            <button data-cat="México" data-color="bg-catMexico text-white shadow-md shadow-red-900/40" class="nav-btn text-slate-200 hover:bg-white/10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-red-400"></span> XXXX 2
+            </button>
+          </li>
+          <li>
+            <button data-cat="Internacional" data-color="bg-catIntl text-white shadow-md shadow-emerald-900/40" class="nav-btn text-slate-200 hover:bg-white/10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> XXXX 3
+            </button>
+          </li>
+          <li>
+            <button data-cat="Economía" data-color="bg-catEcon text-white shadow-md shadow-amber-900/40" class="nav-btn text-slate-200 hover:bg-white/10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span> XXXX 4
+            </button>
+          </li>
+          <li>
+            <button data-cat="Deportes" data-color="bg-catDeportes text-white shadow-md shadow-orange-900/40" class="nav-btn text-slate-200 hover:bg-white/10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-orange-400"></span> XXXX 5
+            </button>
+          </li>
+          <li>
+            <button data-cat="Cultura" data-color="bg-catCultura text-white shadow-md shadow-purple-900/40" class="nav-btn text-slate-200 hover:bg-white/10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-purple-400"></span> XXXX 6
+            </button>
+          </li>
+          <li>
+            <button data-cat="Tecnología" data-color="bg-indigo-600 text-white shadow-md shadow-indigo-900/40" class="nav-btn text-slate-200 hover:bg-white/10 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-indigo-400"></span> XXXX 7
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       4. CINTA ANIMADA DE ÚLTIMA HORA (MARQUEE CONTINUO CON PUNTO EN VIVO)
+  ====================================================================== -->
+  <div class="bg-gradient-to-r from-slate-100 via-blue-50/70 to-slate-100 dark:from-slate-900 dark:via-slate-800/80 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-3 overflow-hidden">
+      <span class="inline-flex items-center gap-1.5 bg-catMexico text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm shrink-0">
+        <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+        XXXX
+      </span>
+      
+      <div class="marquee-wrapper relative flex-1 overflow-hidden">
+        <div class="animate-marquee flex whitespace-nowrap gap-10 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+          <button onclick="openArticleModal(1)" class="hover:text-catLocal dark:hover:text-blue-400 transition cursor-pointer">
+            <strong class="text-catLocal dark:text-blue-400">[XXXX]</strong> XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX →
+          </button>
+          <button onclick="openArticleModal(2)" class="hover:text-catEcon transition cursor-pointer">
+            <strong class="text-catEcon">[XXXX]</strong> XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX →
+          </button>
+          <button onclick="openArticleModal(12)" class="hover:text-catDeportes transition cursor-pointer">
+            <strong class="text-catDeportes">[XXXX]</strong> XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX →
+          </button>
+          <!-- Duplicado para bucle continuo fluido -->
+          <button onclick="openArticleModal(1)" class="hover:text-catLocal dark:hover:text-blue-400 transition cursor-pointer">
+            <strong class="text-catLocal dark:text-blue-400">[XXXX]</strong> XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX →
+          </button>
+          <button onclick="openArticleModal(2)" class="hover:text-catEcon transition cursor-pointer">
+            <strong class="text-catEcon">[XXXX]</strong> XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX →
+          </button>
+          <button onclick="openArticleModal(12)" class="hover:text-catDeportes transition cursor-pointer">
+            <strong class="text-catDeportes">[XXXX]</strong> XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CONTENIDO PRINCIPAL DEL PORTAL
+  ====================================================================== -->
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+    <!-- Barra de Estado de Filtro / Búsqueda -->
+    <div id="filter-status-bar" class="hidden mb-8 p-5 bg-white dark:bg-slate-900 border-l-4 border-catLocal rounded-r-2xl shadow-sm flex flex-wrap items-center justify-between gap-4 animate-fadeUp">
+      <div>
+        <span class="text-xs uppercase tracking-wider text-slate-400 font-bold block">XXXX XXXX</span>
+        <h2 id="filter-title" class="text-2xl font-bold text-navyPrimary dark:text-white mt-0.5">XXXX</h2>
+      </div>
+      <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-catMexico hover:text-white text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
+        ✕ XXXX XXXX XXXX
+      </button>
+    </div>
+
+    <!-- Vista Filtrada / Búsqueda -->
+    <section id="filtered-results-section" class="hidden mb-14">
+      <div id="filtered-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Artículos filtrados -->
+      </div>
+      <div id="no-results-msg" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-lg font-serif text-slate-700 dark:text-slate-300 font-bold mb-2">XXXX XXXX XXXX XXXX</p>
+        <p class="text-sm text-slate-500 mb-5">XXXX XXXX XXXX XXXX XXXX XXXX.</p>
+        <button onclick="resetFilters()" class="bg-catLocal hover:bg-blue-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow transition cursor-pointer">
+          XXXX XXXX XXXX
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PORTADA EDITORIAL COMPLETA (CON BLOQUES CLARAMENTE SEPARADOS)
+    ==================================================================== -->
+    <div id="editorial-frontpage" class="space-y-14">
+
+      <!-- =================================================================
+           SECCIÓN HERO: PORTADA DESTACADA (8 COLS) + LO MÁS LEÍDO (4 COLS)
+      ================================================================== -->
+      <section aria-label="XXXX" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b border-slate-200 dark:border-slate-800">
+        
+        <!-- Nota Principal Impactante (8 columnas) -->
+        <article onclick="openArticleModal(1)" class="lg:col-span-8 group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-slate-200/80 dark:border-slate-800 transition-all duration-300 flex flex-col">
+          <div class="relative overflow-hidden bg-slate-900 aspect-video">
+            <img 
+              src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=85" 
+              onerror="this.src='https://placehold.co/1200x675/1D4ED8/FFFFFF?text=XXXX'"
+              alt="XXXX" 
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-700 ease-out"
+            />
+            <!-- Degradado cinematográfico inferior -->
+            <div class="absolute inset-0 bg-gradient-to-t from-navyDeep/95 via-navyDeep/35 to-transparent"></div>
+            
+            <!-- Badge de categoría con brillo -->
+            <div class="absolute top-4 left-4 flex items-center gap-2">
+              <span class="bg-catLocal text-white text-xs font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-lg shadow-lg">
+                XXXX 1
+              </span>
+              <span class="bg-black/50 backdrop-blur-md text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg border border-white/15">
+                XXXX XXXX
+              </span>
+            </div>
+
+            <!-- Titular superpuesto en escritorio para alto impacto visual -->
+            <div class="hidden sm:block absolute bottom-0 inset-x-0 p-6 sm:p-8 text-white">
+              <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black leading-tight mb-2 drop-shadow">
+                <span class="headline-underline">XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX</span>
+              </h2>
+            </div>
+          </div>
+
+          <!-- Cuerpo descriptivo debajo de imagen -->
+          <div class="p-6 sm:p-7 flex-grow flex flex-col justify-between bg-white dark:bg-slate-900">
+            <h2 class="sm:hidden text-2xl font-black text-slate-900 dark:text-white leading-tight mb-3">
+              XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+            </h2>
+            <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed">
+              XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400 pt-5 mt-5 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-catLocal text-white font-bold flex items-center justify-center text-[11px]">XX</span>
+                <span class="font-bold text-navyPrimary dark:text-blue-400">XXXX XXXX XXXX</span>
+                <span>•</span>
+                <span>XXXX XX</span>
+              </div>
+              <span class="inline-flex items-center gap-1 font-bold text-catLocal dark:text-blue-400 group-hover:translate-x-1 transition-transform">
+                XXXX XXXX →
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Columna Lateral: Lo Más Leído con barras de color por categoría (4 columnas) -->
+        <aside class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-md border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+          <div>
+            <div class="section-header-bar pb-3 mb-5 flex items-center justify-between" style="--accent-gradient: linear-gradient(90deg, #DC2626, #EA580C);">
+              <h3 class="text-lg font-extrabold text-navyPrimary dark:text-white uppercase tracking-wide font-sans flex items-center gap-2">
+                <span class="text-catMexico">🔥</span> XXXX XXXX
+              </h3>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-red-50 dark:bg-red-950/60 text-catMexico dark:text-red-400">XXXX</span>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Nota lateral 1 -->
+              <article onclick="openArticleModal(2)" class="p-3 rounded-xl hover:bg-amber-50/60 dark:hover:bg-slate-800/80 border border-transparent hover:border-amber-200 dark:hover:border-amber-800/50 transition group cursor-pointer flex gap-3.5 items-start">
+                <span class="text-3xl font-serif font-black text-amber-500/40 group-hover:text-catEcon transition leading-none">01</span>
+                <div>
+                  <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-catEcon dark:text-amber-400 mb-1">XXXX 4</span>
+                  <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-catEcon transition leading-snug">
+                    XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                  </h4>
+                </div>
+              </article>
+
+              <!-- Nota lateral 2 -->
+              <article onclick="openArticleModal(3)" class="p-3 rounded-xl hover:bg-red-50/60 dark:hover:bg-slate-800/80 border border-transparent hover:border-red-200 dark:hover:border-red-800/50 transition group cursor-pointer flex gap-3.5 items-start">
+                <span class="text-3xl font-serif font-black text-red-500/40 group-hover:text-catMexico transition leading-none">02</span>
+                <div>
+                  <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-red-100 dark:bg-red-950 text-catMexico dark:text-red-400 mb-1">XXXX 2</span>
+                  <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-catMexico transition leading-snug">
+                    XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                  </h4>
+                </div>
+              </article>
+
+              <!-- Nota lateral 3 -->
+              <article onclick="openArticleModal(4)" class="p-3 rounded-xl hover:bg-emerald-50/60 dark:hover:bg-slate-800/80 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-800/50 transition group cursor-pointer flex gap-3.5 items-start">
+                <span class="text-3xl font-serif font-black text-emerald-500/40 group-hover:text-catIntl transition leading-none">03</span>
+                <div>
+                  <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-catIntl dark:text-emerald-400 mb-1">XXXX 3</span>
+                  <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-catIntl transition leading-snug">
+                    XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                  </h4>
+                </div>
+              </article>
+
+              <!-- Nota lateral 4 -->
+              <article onclick="openArticleModal(5)" class="p-3 rounded-xl hover:bg-purple-50/60 dark:hover:bg-slate-800/80 border border-transparent hover:border-purple-200 dark:hover:border-purple-800/50 transition group cursor-pointer flex gap-3.5 items-start">
+                <span class="text-3xl font-serif font-black text-purple-500/40 group-hover:text-catCultura transition leading-none">04</span>
+                <div>
+                  <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-catCultura dark:text-purple-400 mb-1">XXXX 6</span>
+                  <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-catCultura transition leading-snug">
+                    XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                  </h4>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Recuadro de Boletín con degradado vibrante -->
+          <div class="mt-6 bg-gradient-to-br from-navyPrimary via-blue-900 to-catLocal p-5 rounded-xl text-white shadow-md relative overflow-hidden">
+            <div class="relative z-10">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300 block mb-1">XXXX XXXX</span>
+              <p class="text-sm font-bold leading-snug mb-1.5">XXXX XXXX XXXX XXXX XXXX</p>
+              <p class="text-xs text-blue-100 mb-3.5">XXXX XXXX XXXX XXXX XXXX XXXX.</p>
+              <button onclick="openSubscribeModal()" class="w-full py-2 bg-white hover:bg-amber-300 text-navyPrimary font-extrabold text-xs rounded-lg shadow transition cursor-pointer">
+                XXXX XXXX →
+              </button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           BLOQUE 1: NOTICIAS DESTACADAS (3 TARJETAS CON COLORES POR SECCIÓN)
+      ================================================================== -->
+      <section class="reveal-on-scroll">
+        <div class="section-header-bar pb-3 mb-8 flex items-center justify-between" style="--accent-gradient: linear-gradient(90deg, #1D4ED8, #059669, #D97706);">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-catLocal dark:text-blue-400">XXXX XXXX</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-navyPrimary dark:text-white mt-0.5">XXXX XXXX</h2>
+          </div>
+          <button onclick="filterCategory('México')" class="text-xs sm:text-sm font-bold text-catLocal dark:text-blue-400 hover:translate-x-1 transition-transform cursor-pointer">
+            XXXX XXXX →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+          
+          <!-- Tarjeta 1: Economía (Acento Ámbar Dorado) -->
+          <article onclick="openArticleModal(6)" class="editorial-card group bg-white dark:bg-slate-900 rounded-2xl border-t-4 border-t-catEcon border-x border-b border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl cursor-pointer flex flex-col">
+            <div class="relative aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80" 
+                onerror="this.src='https://placehold.co/800x450/D97706/FFFFFF?text=XXXX'"
+                alt="XXXX" 
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+              <span class="absolute top-3 left-3 bg-catEcon text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">
+                XXXX 4
+              </span>
+            </div>
+            <div class="p-6 flex-grow flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug mb-2.5 group-hover:text-catEcon transition">
+                  XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                  XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.
+                </p>
+              </div>
+              <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span class="font-semibold">XXXX XXXX</span>
+                <span class="text-catEcon font-bold group-hover:translate-x-1 transition-transform">XXXX →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tarjeta 2: Internacional (Acento Esmeralda) -->
+          <article onclick="openArticleModal(7)" class="editorial-card group bg-white dark:bg-slate-900 rounded-2xl border-t-4 border-t-catIntl border-x border-b border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl cursor-pointer flex flex-col">
+            <div class="relative aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=800&q=80" 
+                onerror="this.src='https://placehold.co/800x450/059669/FFFFFF?text=XXXX'"
+                alt="XXXX" 
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+              <span class="absolute top-3 left-3 bg-catIntl text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">
+                XXXX 3
+              </span>
+            </div>
+            <div class="p-6 flex-grow flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug mb-2.5 group-hover:text-catIntl transition">
+                  XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                  XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.
+                </p>
+              </div>
+              <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span class="font-semibold">XXXX XXXX</span>
+                <span class="text-catIntl font-bold group-hover:translate-x-1 transition-transform">XXXX →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tarjeta 3: Jalisco / Local (Acento Azul Cobalto) -->
+          <article onclick="openArticleModal(8)" class="editorial-card group bg-white dark:bg-slate-900 rounded-2xl border-t-4 border-t-catLocal border-x border-b border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl cursor-pointer flex flex-col">
+            <div class="relative aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80" 
+                onerror="this.src='https://placehold.co/800x450/1D4ED8/FFFFFF?text=XXXX'"
+                alt="XXXX" 
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+              <span class="absolute top-3 left-3 bg-catLocal text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">
+                XXXX 1
+              </span>
+            </div>
+            <div class="p-6 flex-grow flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug mb-2.5 group-hover:text-catLocal transition">
+                  XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                  XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.
+                </p>
+              </div>
+              <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span class="font-semibold">XXXX XXXX</span>
+                <span class="text-catLocal font-bold group-hover:translate-x-1 transition-transform">XXXX →</span>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BLOQUE 2: OPINIÓN Y EDITORIAL (FRANJA TEXTURIZADA Y ELEGANTE)
+      ================================================================== -->
+      <section id="opinion-section" class="reveal-on-scroll opinion-pattern bg-gradient-to-br from-slate-100 via-blue-50/60 to-indigo-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-inner">
+        <div class="section-header-bar pb-3 mb-8 flex flex-wrap items-end justify-between gap-4" style="--accent-gradient: linear-gradient(90deg, #DC2626, #7C3AED);">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-catMexico">XXXX XXXX</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-navyPrimary dark:text-white mt-0.5">XXXX XXXX XXXX</h2>
+          </div>
+          <span class="text-xs font-serif italic text-slate-500 dark:text-slate-400">XXXX XXXX XXXX XXXX</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+          
+          <!-- Columnista 1 -->
+          <article onclick="openArticleModal(9)" class="editorial-card group bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-catLocal cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-4 mb-4">
+                <div class="p-0.5 rounded-full bg-gradient-to-tr from-catLocal to-cyan-400">
+                  <img 
+                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" 
+                    onerror="this.src='https://placehold.co/100x100/1D4ED8/FFFFFF?text=XX'"
+                    alt="XXXX" 
+                    class="w-14 h-14 rounded-full object-cover border-2 border-white dark:border-slate-900"
+                  />
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 dark:text-white text-sm">XXXX XXXX</h4>
+                  <span class="text-[11px] text-catLocal dark:text-blue-400 font-extrabold uppercase tracking-wider">XXXX XXXX</span>
+                </div>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3 leading-snug group-hover:text-catLocal transition">
+                XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+              </h3>
+              <blockquote class="text-sm text-slate-600 dark:text-slate-300 italic bg-blue-50/60 dark:bg-slate-800/70 border-l-4 border-catLocal p-3.5 rounded-r-xl">
+                "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+              </blockquote>
+            </div>
+            <span class="text-xs font-bold text-catLocal dark:text-blue-400 mt-5 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+              XXXX XXXX →
+            </span>
+          </article>
+
+          <!-- Columnista 2 -->
+          <article onclick="openArticleModal(10)" class="editorial-card group bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-catEcon cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-4 mb-4">
+                <div class="p-0.5 rounded-full bg-gradient-to-tr from-catEcon to-yellow-400">
+                  <img 
+                    src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80" 
+                    onerror="this.src='https://placehold.co/100x100/D97706/FFFFFF?text=XX'"
+                    alt="XXXX" 
+                    class="w-14 h-14 rounded-full object-cover border-2 border-white dark:border-slate-900"
+                  />
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 dark:text-white text-sm">XXXX XXXX</h4>
+                  <span class="text-[11px] text-catEcon font-extrabold uppercase tracking-wider">XXXX XXXX</span>
+                </div>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3 leading-snug group-hover:text-catEcon transition">
+                XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+              </h3>
+              <blockquote class="text-sm text-slate-600 dark:text-slate-300 italic bg-amber-50/60 dark:bg-slate-800/70 border-l-4 border-catEcon p-3.5 rounded-r-xl">
+                "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+              </blockquote>
+            </div>
+            <span class="text-xs font-bold text-catEcon mt-5 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+              XXXX XXXX →
+            </span>
+          </article>
+
+          <!-- Columnista 3 -->
+          <article onclick="openArticleModal(11)" class="editorial-card group bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-catCultura cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-4 mb-4">
+                <div class="p-0.5 rounded-full bg-gradient-to-tr from-catCultura to-pink-500">
+                  <img 
+                    src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80" 
+                    onerror="this.src='https://placehold.co/100x100/7C3AED/FFFFFF?text=XX'"
+                    alt="XXXX" 
+                    class="w-14 h-14 rounded-full object-cover border-2 border-white dark:border-slate-900"
+                  />
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 dark:text-white text-sm">XXXX XXXX</h4>
+                  <span class="text-[11px] text-catCultura dark:text-purple-400 font-extrabold uppercase tracking-wider">XXXX XXXX</span>
+                </div>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3 leading-snug group-hover:text-catCultura transition">
+                XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+              </h3>
+              <blockquote class="text-sm text-slate-600 dark:text-slate-300 italic bg-purple-50/60 dark:bg-slate-800/70 border-l-4 border-catCultura p-3.5 rounded-r-xl">
+                "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+              </blockquote>
+            </div>
+            <span class="text-xs font-bold text-catCultura dark:text-purple-400 mt-5 inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+              XXXX XXXX →
+            </span>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BLOQUE 3: DOS BLOQUES TEMÁTICOS DIVIDIDOS CON IDENTIDAD PROPIA
+      ================================================================== -->
+      <section class="reveal-on-scroll pb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+
+          <!-- COLUMNA A: BLOQUE TEMÁTICO A (Naranja Intenso #EA580C) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="section-header-bar pb-3 mb-6 flex items-center justify-between" style="--accent-gradient: linear-gradient(90deg, #EA580C, #F97316);">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-sm bg-catDeportes"></span>
+                <h2 class="text-xl sm:text-2xl font-black text-navyPrimary dark:text-white">XXXX 5</h2>
+              </div>
+              <button onclick="filterCategory('Deportes')" class="text-xs font-extrabold text-catDeportes hover:underline cursor-pointer">
+                XXXX XXXX →
+              </button>
+            </div>
+
+            <!-- Nota principal ilustrada -->
+            <article onclick="openArticleModal(12)" class="group cursor-pointer mb-6">
+              <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4 shadow-sm">
+                <img 
+                  src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80" 
+                  onerror="this.src='https://placehold.co/900x506/EA580C/FFFFFF?text=XXXX'"
+                  alt="XXXX" 
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                <span class="absolute bottom-3 left-3 bg-catDeportes text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow">
+                  XXXX XXXX
+                </span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-catDeportes transition leading-snug mb-2">
+                XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+              </h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.
+              </p>
+            </article>
+
+            <!-- Notas secundarias interactivas -->
+            <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <article onclick="openArticleModal(13)" class="p-3.5 rounded-xl bg-orange-50/50 dark:bg-slate-800/60 hover:bg-orange-100/70 dark:hover:bg-slate-800 border border-orange-100 dark:border-slate-700/70 group cursor-pointer flex items-center justify-between gap-4 transition">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-catDeportes">XXXX • XXXX</span>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 group-hover:text-catDeportes transition leading-snug mt-0.5">
+                    XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                  </h4>
+                </div>
+                <span class="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-catDeportes font-bold flex items-center justify-center shadow-sm group-hover:translate-x-1 transition-transform shrink-0">→</span>
+              </article>
+
+              <article onclick="openArticleModal(14)" class="p-3.5 rounded-xl bg-orange-50/50 dark:bg-slate-800/60 hover:bg-orange-100/70 dark:hover:bg-slate-800 border border-orange-100 dark:border-slate-700/70 group cursor-pointer flex items-center justify-between gap-4 transition">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-catDeportes">XXXX • XXXX</span>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 group-hover:text-catDeportes transition leading-snug mt-0.5">
+                    XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                  </h4>
+                </div>
+                <span class="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-catDeportes font-bold flex items-center justify-center shadow-sm group-hover:translate-x-1 transition-transform shrink-0">→</span>
+              </article>
+            </div>
+          </div>
+
+          <!-- COLUMNA B: BLOQUE TEMÁTICO B (Violeta / Índigo #7C3AED) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="section-header-bar pb-3 mb-6 flex items-center justify-between" style="--accent-gradient: linear-gradient(90deg, #7C3AED, #4F46E5);">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-sm bg-catCultura"></span>
+                <h2 class="text-xl sm:text-2xl font-black text-navyPrimary dark:text-white">XXXX 6 & XXXX 7</h2>
+              </div>
+              <button onclick="filterCategory('Tecnología')" class="text-xs font-extrabold text-catCultura dark:text-purple-400 hover:underline cursor-pointer">
+                XXXX XXXX →
+              </button>
+            </div>
+
+            <!-- Nota principal ilustrada -->
+            <article onclick="openArticleModal(15)" class="group cursor-pointer mb-6">
+              <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 mb-4 shadow-sm">
+                <img 
+                  src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80" 
+                  onerror="this.src='https://placehold.co/900x506/7C3AED/FFFFFF?text=XXXX'"
+                  alt="XXXX" 
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                <span class="absolute bottom-3 left-3 bg-catCultura text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow">
+                  XXXX XXXX
+                </span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-catCultura transition leading-snug mb-2">
+                XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+              </h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.
+              </p>
+            </article>
+
+            <!-- Notas secundarias interactivas -->
+            <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <article onclick="openArticleModal(16)" class="p-3.5 rounded-xl bg-purple-50/50 dark:bg-slate-800/60 hover:bg-purple-100/70 dark:hover:bg-slate-800 border border-purple-100 dark:border-slate-700/70 group cursor-pointer flex items-center justify-between gap-4 transition">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-catCultura dark:text-purple-400">XXXX • XXXX</span>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 group-hover:text-catCultura transition leading-snug mt-0.5">
+                    XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                  </h4>
+                </div>
+                <span class="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-catCultura font-bold flex items-center justify-center shadow-sm group-hover:translate-x-1 transition-transform shrink-0">→</span>
+              </article>
+
+              <article onclick="openArticleModal(17)" class="p-3.5 rounded-xl bg-purple-50/50 dark:bg-slate-800/60 hover:bg-purple-100/70 dark:hover:bg-slate-800 border border-purple-100 dark:border-slate-700/70 group cursor-pointer flex items-center justify-between gap-4 transition">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-catCultura dark:text-purple-400">XXXX • XXXX</span>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 group-hover:text-catCultura transition leading-snug mt-0.5">
+                    XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX
+                  </h4>
+                </div>
+                <span class="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-catCultura font-bold flex items-center justify-center shadow-sm group-hover:translate-x-1 transition-transform shrink-0">→</span>
+              </article>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div> <!-- Fin de #editorial-frontpage -->
+  </main>
+
+  <!-- =====================================================================
+       PIE DE PÁGINA EDITORIAL CON BARRA SUPERIOR MULTICOLOR
+  ====================================================================== -->
+  <footer class="bg-navyDeep text-slate-300 mt-auto relative">
+    <!-- Línea superior multicolor representando todas las secciones -->
+    <div class="h-1.5 w-full bg-gradient-to-r from-catLocal via-catMexico via-catEcon via-catIntl via-catDeportes to-catCultura"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+        
+        <div class="lg:col-span-1">
+          <span class="text-2xl font-serif font-black text-white tracking-tight block mb-3">
+            XXXX XXXX <span class="bg-gradient-to-r from-catMexico to-catEcon bg-clip-text text-transparent italic">XXXX</span>
+          </span>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">
+            XXXX XXXX XXXX XXXX XXXX. XXXX XXXX, XXXX XXXX y XXXX XXXX XX XXXX.
+          </p>
+          <p class="text-xs text-slate-400">
+            XXXX XXXX #XXX, XXXX XXXX.<br>
+            XXXX, XXXX, XXXX.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-white font-sans font-bold text-xs uppercase tracking-wider mb-4">XXXX XXXX</h4>
+          <ul class="space-y-2.5 text-xs">
+            <li><button onclick="filterCategory('Local')" class="hover:text-blue-400 transition flex items-center gap-2 cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-catLocal"></span> XXXX 1</button></li>
+            <li><button onclick="filterCategory('México')" class="hover:text-red-400 transition flex items-center gap-2 cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-catMexico"></span> XXXX 2</button></li>
+            <li><button onclick="filterCategory('Internacional')" class="hover:text-emerald-400 transition flex items-center gap-2 cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-catIntl"></span> XXXX 3</button></li>
+            <li><button onclick="filterCategory('Economía')" class="hover:text-amber-400 transition flex items-center gap-2 cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-catEcon"></span> XXXX 4</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-sans font-bold text-xs uppercase tracking-wider mb-4">XXXX XXXX</h4>
+          <ul class="space-y-2.5 text-xs">
+            <li><button onclick="filterCategory('Deportes')" class="hover:text-orange-400 transition flex items-center gap-2 cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-catDeportes"></span> XXXX 5</button></li>
+            <li><button onclick="filterCategory('Cultura')" class="hover:text-purple-400 transition flex items-center gap-2 cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-catCultura"></span> XXXX 6</button></li>
+            <li><button onclick="filterCategory('Tecnología')" class="hover:text-indigo-400 transition flex items-center gap-2 cursor-pointer"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> XXXX 7</button></li>
+            <li><a href="#opinion-section" class="hover:text-white transition flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> XXXX XXXX</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-sans font-bold text-xs uppercase tracking-wider mb-4">XXXX</h4>
+          <ul class="space-y-2.5 text-xs">
+            <li><button onclick="openInfoModal('XXXX XXXX', 'XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.')" class="hover:text-white transition cursor-pointer">XXXX XXXX</button></li>
+            <li><button onclick="openInfoModal('XXXX XXXX', 'XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.')" class="hover:text-white transition cursor-pointer">XXXX XXXX</button></li>
+            <li><button onclick="openInfoModal('XXXX XXXX', 'XXXX: xxxx@xxxx.xx | Tel. (XX) XXXX-XXXX.')" class="hover:text-white transition cursor-pointer">XXXX XXXX</button></li>
+            <li><button onclick="openSubscribeModal()" class="text-amber-400 font-bold hover:underline cursor-pointer">XXXX XXXX</button></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <p>© XXXX XXXX XXXX. XXXX XXXX XXXX.</p>
+        <p>XXXX XXXX • XXXX, XXXX.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL DE LECTURA DE ARTÍCULO COMPLETO + ARTÍCULOS RELACIONADOS
+  ====================================================================== -->
+  <div id="article-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md overflow-y-auto p-4 sm:p-6">
+    <div id="article-modal-card" class="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden my-6 border border-slate-200 dark:border-slate-800 animate-modalIn">
+      
+      <!-- Barra superior coloreada dinámicamente según categoría -->
+      <div id="modal-top-accent" class="h-2 w-full bg-catLocal"></div>
+
+      <div class="bg-slate-50/90 dark:bg-slate-900/95 backdrop-blur px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 z-10">
+        <span id="modal-category" class="bg-catLocal text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-lg shadow-sm">
+          XXXX
+        </span>
+        <button onclick="closeArticleModal()" class="text-slate-600 dark:text-slate-300 hover:text-catMexico font-bold text-xs sm:text-sm flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm transition cursor-pointer">
+          <span>✕ XXXX XXXX</span>
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-10">
+        <h2 id="modal-title" class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white leading-tight mb-4">
+          XXXX XXXX XXXX
+        </h2>
+        
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800">
+          <span id="modal-author" class="font-bold text-navyPrimary dark:text-blue-400">XXXX XXXX</span>
+          <span>•</span>
+          <span id="modal-date">XX de XXXX de XXXX</span>
+          <span>•</span>
+          <span>XXXX XXXX</span>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden mb-7 bg-slate-100 dark:bg-slate-800 aspect-video shadow-md">
+          <img id="modal-image" src="" alt="XXXX" class="w-full h-full object-cover" />
+        </div>
+
+        <p id="modal-lead" class="text-lg sm:text-xl font-serif text-slate-800 dark:text-slate-200 font-medium leading-relaxed mb-7 border-l-4 border-catLocal pl-4 py-1 bg-slate-50 dark:bg-slate-800/50 rounded-r-xl">
+          XXXX XXXX XXXX XXXX.
+        </p>
+
+        <div id="modal-body" class="space-y-5 text-slate-700 dark:text-slate-300 leading-relaxed text-base sm:text-[17px]">
+          <!-- Párrafos dinámicos -->
+        </div>
+
+        <!-- Barra de acciones del artículo -->
+        <div class="mt-9 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap justify-between items-center gap-4">
+          <button onclick="closeArticleModal()" class="bg-navyPrimary hover:bg-catLocal text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow transition cursor-pointer">
+            ← XXXX XXXX XXXX
+          </button>
+          <button onclick="copyArticleLink()" id="copy-btn" class="text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-catLocal border border-slate-300 dark:border-slate-700 px-4 py-2.5 rounded-xl transition cursor-pointer">
+            🔗 XXXX XXXX XXXX
+          </button>
+        </div>
+
+        <!-- Sección de Artículos Relacionados -->
+        <div id="related-articles-box" class="mt-10 pt-7 border-t border-slate-200 dark:border-slate-800">
+          <h4 class="text-xs font-extrabold uppercase tracking-widest text-slate-400 mb-4">XXXX XXXX XXXX</h4>
+          <div id="related-articles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Notas relacionadas dinámicas -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DE SUSCRIPCIÓN / INFORMACIÓN INSTITUCIONAL
+  ====================================================================== -->
+  <div id="utility-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 max-w-md w-full rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 animate-modalIn">
+      <div class="flex justify-between items-start mb-4">
+        <h3 id="utility-modal-title" class="text-xl font-black text-navyPrimary dark:text-white">XXXX XXXX</h3>
+        <button onclick="closeUtilityModal()" class="text-slate-400 hover:text-catMexico text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="utility-modal-content">
+        <!-- Contenido dinámico -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: PALETA DINÁMICA, ANIMACIONES, FILTROS Y LECTOR
+  ====================================================================== -->
+  <script>
+    // Etiquetas visibles de cada categoría (fácil de personalizar)
+    const categoryDisplayNames = {
+      'Local': 'XXXX 1',
+      'México': 'XXXX 2',
+      'Internacional': 'XXXX 3',
+      'Economía': 'XXXX 4',
+      'Deportes': 'XXXX 5',
+      'Cultura': 'XXXX 6',
+      'Tecnología': 'XXXX 7',
+      'Opinión': 'XXXX 8'
+    };
+
+    // Mapa de estilos de color por categoría
+    const categoryStyles = {
+      'Local': { bg: 'bg-catLocal', text: 'text-catLocal', border: 'border-catLocal', hex: '#1D4ED8' },
+      'México': { bg: 'bg-catMexico', text: 'text-catMexico', border: 'border-catMexico', hex: '#DC2626' },
+      'Internacional': { bg: 'bg-catIntl', text: 'text-catIntl', border: 'border-catIntl', hex: '#059669' },
+      'Economía': { bg: 'bg-catEcon', text: 'text-catEcon', border: 'border-catEcon', hex: '#D97706' },
+      'Deportes': { bg: 'bg-catDeportes', text: 'text-catDeportes', border: 'border-catDeportes', hex: '#EA580C' },
+      'Cultura': { bg: 'bg-catCultura', text: 'text-catCultura', border: 'border-catCultura', hex: '#7C3AED' },
+      'Tecnología': { bg: 'bg-indigo-600', text: 'text-indigo-600', border: 'border-indigo-600', hex: '#4F46E5' },
+      'Opinión': { bg: 'bg-navyPrimary', text: 'text-navyPrimary', border: 'border-navyPrimary', hex: '#0A2240' }
+    };
+
+    // Base de datos completa de artículos con marcadores XXXX
+    const articlesData = [
+      {
+        id: 1,
+        category: "Local",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX • XXXX XX",
+        image: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=85",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 2,
+        category: "Economía",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX • XXXX XX",
+        image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 3,
+        category: "México",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX • XXXX XX",
+        image: "https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 4,
+        category: "Internacional",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX • XXXX XX",
+        image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 5,
+        category: "Cultura",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX • XXXX XX",
+        image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 6,
+        category: "Economía",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 7,
+        category: "Internacional",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 8,
+        category: "Local",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 9,
+        category: "Opinión",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX • XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 10,
+        category: "Opinión",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX • XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 11,
+        category: "Opinión",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX • XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=800&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 12,
+        category: "Deportes",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 13,
+        category: "Deportes",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 14,
+        category: "Deportes",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1508344928928-7165b67de128?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 15,
+        category: "Tecnología",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 16,
+        category: "Cultura",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      },
+      {
+        id: 17,
+        category: "Tecnología",
+        title: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX",
+        lead: "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.",
+        author: "XXXX XXXX XXXX",
+        date: "XX de XXXX de XXXX",
+        image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=80",
+        body: [
+          "XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX."
+        ]
+      }
+    ];
+
+    // Referencias DOM
+    const frontpageEl = document.getElementById('editorial-frontpage');
+    const filteredSectionEl = document.getElementById('filtered-results-section');
+    const filteredGridEl = document.getElementById('filtered-grid');
+    const filterStatusBarEl = document.getElementById('filter-status-bar');
+    const filterTitleEl = document.getElementById('filter-title');
+    const noResultsMsgEl = document.getElementById('no-results-msg');
+    const searchInputEl = document.getElementById('search-input');
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const progressBar = document.getElementById('reading-progress');
+
+    let currentCategory = 'Todas';
+
+    // 1. Barra de progreso de lectura
+    window.addEventListener('scroll', () => {
+      if (!progressBar) return;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+    });
+
+    // 2. Animaciones de aparición en cascada (IntersectionObserver)
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+
+    // 3. Alternar Modo Claro / Oscuro Nocturno
+    function toggleDarkMode() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = 'XXXX';
+    }
+
+    // 4. Navegación por categorías con estilos dinámicos
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterCategory(btn.getAttribute('data-cat'));
+      });
+    });
+
+    function filterCategory(category) {
+      currentCategory = category;
+      searchInputEl.value = '';
+
+      navButtons.forEach(btn => {
+        const btnCat = btn.getAttribute('data-cat');
+        const activeClasses = btn.getAttribute('data-color').split(' ');
+        
+        btn.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer';
+        
+        if (btnCat === category) {
+          btn.classList.add(...activeClasses, 'font-bold');
+        } else {
+          btn.classList.add('text-slate-200', 'hover:bg-white/10', 'font-semibold');
+        }
+      });
+
+      if (category === 'Todas') {
+        frontpageEl.classList.remove('hidden');
+        filteredSectionEl.classList.add('hidden');
+        filterStatusBarEl.classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const style = categoryStyles[category] || categoryStyles['Local'];
+      filterStatusBarEl.style.borderLeftColor = style.hex;
+
+      const displayLabel = categoryDisplayNames[category] || 'XXXX';
+      const matches = articlesData.filter(art => art.category.toLowerCase() === category.toLowerCase());
+      renderFilteredResults(matches, `XXXX: ${displayLabel}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 5. Buscador en tiempo real
+    searchInputEl.addEventListener('input', (e) => {
+      const query = e.target.value.trim().toLowerCase();
+      if (query.length === 0) {
+        currentCategory === 'Todas' ? resetFilters() : filterCategory(currentCategory);
+        return;
+      }
+
+      const matches = articlesData.filter(art => 
+        art.title.toLowerCase().includes(query) ||
+        art.lead.toLowerCase().includes(query) ||
+        (categoryDisplayNames[art.category] || '').toLowerCase().includes(query)
+      );
+
+      filterStatusBarEl.style.borderLeftColor = '#1D4ED8';
+      renderFilteredResults(matches, `XXXX "${e.target.value}"`);
+    });
+
+    function renderFilteredResults(articles, label) {
+      frontpageEl.classList.add('hidden');
+      filteredSectionEl.classList.remove('hidden');
+      filterStatusBarEl.classList.remove('hidden');
+      filterTitleEl.textContent = label;
+
+      filteredGridEl.innerHTML = '';
+
+      if (articles.length === 0) {
+        noResultsMsgEl.classList.remove('hidden');
+        return;
+      }
+
+      noResultsMsgEl.classList.add('hidden');
+
+      articles.forEach((art, idx) => {
+        const style = categoryStyles[art.category] || categoryStyles['Local'];
+        const displayCat = categoryDisplayNames[art.category] || 'XXXX';
+        const card = document.createElement('article');
+        card.style.animationDelay = `${idx * 70}ms`;
+        card.className = `editorial-card animate-fadeUp group bg-white dark:bg-slate-900 rounded-2xl border-t-4 border-x border-b border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-xl cursor-pointer flex flex-col`;
+        card.style.borderTopColor = style.hex;
+        card.onclick = () => openArticleModal(art.id);
+        
+        card.innerHTML = `
+          <div class="relative aspect-video bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <img src="${art.image}" onerror="this.src='https://placehold.co/800x450/0A2240/FFFFFF?text=XXXX'" alt="XXXX" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <span class="absolute top-3 left-3 ${style.bg} text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">${displayCat}</span>
+          </div>
+          <div class="p-6 flex-grow flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug mb-2.5 transition">${art.title}</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">${art.lead}</p>
+            </div>
+            <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span class="font-semibold">${art.author}</span>
+              <span class="${style.text} font-bold group-hover:translate-x-1 transition-transform">XXXX →</span>
+            </div>
+          </div>
+        `;
+        filteredGridEl.appendChild(card);
+      });
+    }
+
+    function resetFilters() {
+      filterCategory('Todas');
+    }
+
+    // 6. Modal de Lectura Completa con Color de Categoría y Notas Relacionadas
+    function openArticleModal(id) {
+      const article = articlesData.find(a => a.id === id);
+      if (!article) return;
+
+      const style = categoryStyles[article.category] || categoryStyles['Local'];
+      const displayCat = categoryDisplayNames[article.category] || 'XXXX';
+
+      // Aplicar color de categoría en barra superior, badge y cita
+      const topAccent = document.getElementById('modal-top-accent');
+      topAccent.style.backgroundColor = style.hex;
+
+      const catBadge = document.getElementById('modal-category');
+      catBadge.textContent = displayCat;
+      catBadge.style.backgroundColor = style.hex;
+
+      const leadEl = document.getElementById('modal-lead');
+      leadEl.textContent = article.lead;
+      leadEl.style.borderLeftColor = style.hex;
+
+      document.getElementById('modal-title').textContent = article.title;
+      document.getElementById('modal-author').textContent = article.author;
+      document.getElementById('modal-date').textContent = article.date;
+      
+      const imgEl = document.getElementById('modal-image');
+      imgEl.src = article.image;
+      imgEl.onerror = () => {
+        imgEl.src = `https://placehold.co/1000x562/0A2240/FFFFFF?text=XXXX`;
+      };
+
+      const bodyContainer = document.getElementById('modal-body');
+      bodyContainer.innerHTML = article.body.map(p => `<p>${p}</p>`).join('');
+
+      // Renderizar 2 artículos relacionados
+      const related = articlesData
+        .filter(a => a.id !== article.id && (a.category === article.category || a.id % 2 === article.id % 2))
+        .slice(0, 2);
+
+      const relatedGrid = document.getElementById('related-articles-grid');
+      relatedGrid.innerHTML = related.map(rel => {
+        const relStyle = categoryStyles[rel.category] || categoryStyles['Local'];
+        const relCat = categoryDisplayNames[rel.category] || 'XXXX';
+        return `
+          <div onclick="openArticleModal(${rel.id})" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 cursor-pointer transition group">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider ${relStyle.text}">${relCat}</span>
+            <h5 class="text-sm font-bold text-slate-900 dark:text-white leading-snug mt-1 group-hover:underline">${rel.title}</h5>
+          </div>
+        `;
+      }).join('');
+
+      const copyBtn = document.getElementById('copy-btn');
+      copyBtn.textContent = '🔗 XXXX XXXX XXXX';
+      copyBtn.classList.remove('text-emerald-600', 'border-emerald-500');
+
+      const modal = document.getElementById('article-modal');
+      modal.classList.remove('hidden');
+      modal.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeArticleModal() {
+      document.getElementById('article-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function copyArticleLink() {
+      const tempInput = document.createElement('input');
+      tempInput.value = window.location.href;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = '✓ XXXX XXXX XXXX!';
+        btn.classList.add('text-emerald-600', 'border-emerald-500');
+      } catch (err) {
+        console.error('Error', err);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Modales de Suscripción e Información
+    function openSubscribeModal() {
+      document.getElementById('utility-modal-title').textContent = 'XXXX XXXX XXXX';
+      document.getElementById('utility-modal-content').innerHTML = `
+        <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">
+          XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX XXXX.
+        </p>
+        <form onsubmit="handleSubscribeSubmit(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">XXXX XXXX</label>
+            <input type="email" required placeholder="xxxx@xxxx.xx" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-catLocal" />
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-navyPrimary to-catLocal hover:from-catLocal hover:to-blue-600 text-white font-bold text-sm rounded-xl shadow transition cursor-pointer">
+            XXXX XXXX XXXX
+          </button>
+        </form>
+      `;
+      document.getElementById('utility-modal').classList.remove('hidden');
+    }
+
+    function handleSubscribeSubmit(e) {
+      e.preventDefault();
+      document.getElementById('utility-modal-content').innerHTML = `
+        <div class="p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-2xl text-center">
+          <p class="text-emerald-800 dark:text-emerald-300 font-extrabold text-base mb-1">✓ XXXX XXXX!</p>
+          <p class="text-xs text-emerald-700 dark:text-emerald-400">XXXX XXXX XXXX XXXX XXXX XXXX.</p>
+        </div>
+        <button onclick="closeUtilityModal()" class="mt-4 w-full py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-white text-xs font-bold rounded-xl transition cursor-pointer">
+          XXXX XXXX
+        </button>
+      `;
+    }
+
+    function openInfoModal(title, text) {
+      document.getElementById('utility-modal-title').textContent = title;
+      document.getElementById('utility-modal-content').innerHTML = `
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">${text}</p>
+        <button onclick="closeUtilityModal()" class="w-full py-2.5 bg-catLocal text-white text-xs font-bold rounded-xl transition cursor-pointer">
+          XXXX
+        </button>
+      `;
+      document.getElementById('utility-modal').classList.remove('hidden');
+    }
+
+    function closeUtilityModal() {
+      document.getElementById('utility-modal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeArticleModal();
+        closeUtilityModal();
+      }
+    });
+  </script>
+</body>
+</html>
